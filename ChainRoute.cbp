@@ -31,9 +31,29 @@
 		<Compiler>
 			<Add option="-Wall" />
 		</Compiler>
+		<Unit filename="blockchain.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="blockchain.h" />
 		<Unit filename="main.c">
 			<Option compilerVar="CC" />
 		</Unit>
+		<Unit filename="network.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="network.h" />
+		<Unit filename="networkGraph.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="networkGraph.h" />
+		<Unit filename="sha256.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="sha256.h" />
+		<Unit filename="simulation.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="simulation.h" />
 		<Extensions>
 			<lib_finder disable_auto="1" />
 		</Extensions>

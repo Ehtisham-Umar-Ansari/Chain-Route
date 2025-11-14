@@ -1,47 +1,71 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include "network.h"
 #include "simulation.h"
 #include "blockchain.h"
+#include "networkGraph.h"
+
 
 int main() {
-    printf("=== RouteChain: Integrated Network + Blockchain Test ===\n");
+    // Create a sample graph (you can later load from file)
+    Graph* g = createGraph(20);
+    loadGraphFromFile(g);
 
-    // Initialize blockchain
-    Block* blockchain = createGenesisBlock();
-    Block* tail = blockchain;
+    // Setup blockchain (genesis)
+    Block* chainHead;
+    Block* chainTail; // keep tail pointer for fast append
 
-    // Create network
-    Graph* g = createGraph(5);
-    addEdge(g, 0, 1, 10.5);
-    addEdge(g, 0, 2, 5.2);
-    addEdge(g, 1, 3, 2.8);
-    addEdge(g, 2, 3, 1.1);
-    addEdge(g, 3, 4, 3.9);
-    addEdge(g, 1, 4, 15.0);
+    chainHead = loadBlockchain("ledger.txt", &chainTail);
+    if (chainHead == NULL) {
+        chainHead = createGenesisBlock();
+        chainTail = chainHead;
+    }
 
-    displayGraph(g);
 
-    // Test multiple routes with blockchain logging
-    printf("\n🚀 Testing Multiple Routes with Blockchain Logging:\n");
+    int choice = 0;
+    while (1) {
+        printf("\n=== RouteChain Menu ===\n");
+        printf("1) Find route (Dijkstra)\n");
+        printf("2) Find route (Bellman-Ford)\n");
+        printf("3) Display network\n");
+        printf("4) Print blockchain ledger\n");
+        printf("5) Exit\n");
+        printf("Enter choice: ");
+        if (scanf("%d", &choice) != 1) { // basic input sanity
+            while (getchar() != '\n'); // clear input
+            continue;
+        }
 
-    findShortestPath(g, 0, 4, &tail);  // A -> E
-    findShortestPath(g, 0, 3, &tail);  // A -> D
-    findShortestPath(g, 1, 4, &tail);  // B -> E
-    findShortestPath(g, 2, 4, &tail);  // C -> E
+        if (choice == 1 || choice == 2) {
+            int src, dst;
+            printf("Enter source node id (0 to %d): ", g->numNodes - 1);
+            scanf("%d", &src);
+            printf("Enter destination node id (0 to %d): ", g->numNodes - 1);
+            scanf("%d", &dst);
 
-    // Display the blockchain ledger
-    printBlockchain(blockchain);
+            if (src < 0 || src >= g->numNodes || dst < 0 || dst >= g->numNodes) {
+                printf("Invalid node ids.\n");
+                continue;
+            }
 
-    // Validate blockchain integrity
-    printf("\n🔍 Validating Blockchain Integrity:\n");
-    isValidChain(blockchain);
+            if (choice == 1) {
+                findShortestPath(g, src, dst, &chainTail, &chainHead);
+            } else {
+                bellmanFord(g, src, dst, &chainTail);
+            }
+        } else if (choice == 3) {
+            displayGraph(g);
+        } else if (choice == 4) {
+            printBlockchain(chainHead);
+        } else if (choice == 5) {
+            break;
+        } else {
+            printf("Invalid choice.\n");
+        }
+    }
 
     // Cleanup
+    freeBlockchain(chainHead);
     freeGraph(g);
-    freeBlockchain(blockchain);
-
-    printf("\n✅ Phase 3 completed successfully!\n");
-    printf("Network simulation + Blockchain integration working!\n");
-
     return 0;
 }
